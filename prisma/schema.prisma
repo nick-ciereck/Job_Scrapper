@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JobSource {
+  INDEED
+  LINKEDIN
+  DICE
+}
+
+enum ScrapeStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  externalId  String
+  source      JobSource
+  title       String
+  company     String?
+  description String
+  location    String
+  applyUrl    String
+  postedAt    DateTime?
+  applied     Boolean   @default(false)
+  appliedAt   DateTime?
+  scrapedAt   DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([source, externalId])
+  @@index([title])
+  @@index([location])
+  @@index([applied])
+}
+
+model ScrapeRun {
+  id         String       @id @default(cuid())
+  source     JobSource
+  status     ScrapeStatus @default(RUNNING)
+  query      String?
+  location   String?
+  jobsFound  Int          @default(0)
+  message    String?
+  startedAt  DateTime     @default(now())
+  finishedAt DateTime?
+
+  @@index([startedAt])
+}
